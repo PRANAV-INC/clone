@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaClone — HTML/CSS/JS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root{
+      --bg: #0b0b0c;         /* dark background */
+      --card: #111113;       /* card surface */
+      --muted: #1a1a1e;      /* muted surface */
+      --border: #232327;     /* subtle border */
+      --text: #e7e7ea;       /* main text */
+      --text-muted:#a3a3ad;  /* muted text */
+      --accent:#8b5cf6;      /* violet */
+      --accent-2:#ec4899;    /* pink */
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    a{color:inherit; text-decoration:none}
+    img{display:block; max-width:100%;}
+    button{border:0; background:none; color:inherit; cursor:pointer}
+
+    /* Layout */
+    .container{max-width:1400px; margin:0 auto; padding:0 12px}
+    .app{display:flex; gap:24px}
+
+    .sidebar{position:sticky; top:0; height:100dvh; min-width:250px; border-right:1px solid var(--border); padding:16px; display:none}
+    .sidebar .logo{display:flex; align-items:center; gap:10px; padding:12px;}
+    .brand-dot{width:32px; height:32px; border-radius:12px; background: linear-gradient(135deg, var(--accent-2), var(--accent));}
+    .nav-btn{width:100%; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px}
+    .nav-btn:hover{background:var(--muted)}
+    .sidebar .more{margin-top:auto}
+
+    .main{flex:1; max-width:700px; margin:0 auto; padding:24px 0 100px}
+
+    .right{position:sticky; top:0; display:none; gap:16px; flex-direction:column}
+
+    /* Cards */
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+    .card.pad{padding:16px}
+    .row{display:flex; align-items:center; gap:12px}
+
+    /* Stories */
+    .stories{padding:12px}
+    .stories-strip{display:flex; gap:16px; overflow:auto; scrollbar-width:none}
+    .stories-strip::-webkit-scrollbar{display:none}
+    .story{display:flex; flex-direction:column; align-items:center; font-size:12px; min-width:64px}
+    .story-ring{padding:2px; border-radius:999px; background:linear-gradient(45deg, var(--accent-2), #f59e0b)}
+    .story img{width:64px; height:64px; border-radius:999px; border:2px solid var(--card)}
+
+    /* Post */
+    .post-head{display:flex; justify-content:space-between; padding:12px 12px 8px;}
+    .post-head .meta{display:flex; align-items:center; gap:12px}
+    .avatar{width:32px; height:32px; border-radius:999px}
+    .muted{color:var(--text-muted)}
+    .post-media{background:#000}
+    .post-media img{width:100%; aspect-ratio:1/1; object-fit:cover; opacity:.98; transition:opacity .3s}
+    .post-actions{display:flex; justify-content:space-between; padding:8px 8px}
+    .icon-btn{padding:8px; border-radius:12px}
+    .icon-btn:hover{background:var(--muted)}
+    .post-body{padding:8px 12px 14px}
+    .likes{font-weight:700}
+    .caption{margin-top:6px}
+    .view-comments{margin-top:6px; font-size:12px; color:var(--text-muted)}
+    .view-comments:hover{text-decoration:underline}
+    .timeago{margin-top:6px; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-muted)}
+
+    .fill-current{fill:currentColor}
+    .active{color:#ef4444}
+    .saved{color:#22d3ee}
+
+    /* Suggestions */
+    .sugg-head{display:flex; align-items:center; justify-content:space-between}
+    .sugg-item{display:flex; align-items:center; justify-content:space-between}
+    .btn{background:#1f1f22; border:1px solid var(--border); padding:6px 12px; border-radius:12px}
+    .btn.secondary{background:#17171a}
+    .btn:hover{filter:brightness(1.1)}
+
+    /* TopBar (mobile) */
+    .topbar{position:sticky; top:0; z-index:40; backdrop-filter:saturate(180%) blur(8px); background:rgba(17,17,19,.6); border-bottom:1px solid var(--border); padding:12px}
+    .topbar .row{justify-content:space-between}
+
+    /* BottomNav (mobile) */
+    .bottomnav{position:fixed; bottom:0; left:0; right:0; display:flex; justify-content:space-around; border-top:1px solid var(--border); background:rgba(17,17,19,.95); padding:8px; z-index:50}
+
+    /* Modal */
+    .modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.5); display:grid; place-items:center; z-index:60}
+    .modal{background:var(--card); border:1px solid var(--border); border-radius:20px; width:min(100% - 24px, 640px); box-shadow:var(--shadow); overflow:hidden}
+    .modal .hd{display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--border)}
+    .modal .bd{padding:16px}
+    .input{width:100%; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:#0f0f12; color:var(--text)}
+
+    /* Utilities */
+    .hide{display:none}
+    .mt-8{margin-top:8px}
+    .mt-12{margin-top:12px}
+    .mt-16{margin-top:16px}
+
+    /* Responsive */
+    @media(min-width: 768px){
+      .sidebar{display:flex; flex-direction:column}
+      .bottomnav, .topbar{display:none}
+      .main{padding-bottom:24px}
+    }
+    @media(min-width: 1024px){
+      .right{display:flex; width:360px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Top bar (mobile) -->
+  <header class="topbar">
+    <div class="row">
+      <h1 style="font-weight:900; font-size:20px">InstaClone</h1>
+      <div>
+        <button class="icon-btn" title="Create" id="openCreate"><i data-lucide="plus-square"></i></button>
+        <button class="icon-btn" title="Profile" id="openProfile"><i data-lucide="user"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="app">
+      <!-- Sidebar (desktop) -->
+      <aside class="sidebar">
+        <div>
+          <div class="logo">
+            <div class="brand-dot"></div>
+            <h2 style="font-weight:900">InstaClone</h2>
+          </div>
+          <nav style="margin-top:8px; display:grid; gap:8px">
+            <button class="nav-btn"><i data-lucide="home"></i><span>Home</span></button>
+            <button class="nav-btn"><i data-lucide="search"></i><span>Search</span></button>
+            <button class="nav-btn"><i data-lucide="clapperboard"></i><span>Reels</span></button>
+            <button class="nav-btn"><i data-lucide="message-circle"></i><span>Messages</span></button>
+            <button class="nav-btn"><i data-lucide="heart"></i><span>Notifications</span></button>
+            <button class="nav-btn" id="openCreate2"><i data-lucide="plus-square"></i><span>Create</span></button>
+            <button class="nav-btn" id="openProfile2"><i data-lucide="user"></i><span>Profile</span></button>
+          </nav>
+        </div>
+        <button class="nav-btn more"><i data-lucide="menu"></i><span>More</span></button>
+      </aside>
+
+      <!-- Main -->
+      <main class="main">
+        <!-- Stories -->
+        <section class="card stories">
+          <div class="stories-strip" id="storiesStrip"></div>
+        </section>
+
+        <!-- Feed -->
+        <section id="feed" style="display:grid; gap:24px; margin-top:24px"></section>
+      </main>
+
+      <!-- Right (suggestions) -->
+      <aside class="right">
+        <div class="card pad">
+          <div class="sugg-head">
+            <div class="row">
+              <img class="avatar" id="youAvatar" alt="you" />
+              <div style="font-size:14px">
+                <div style="font-weight:600">you</div>
+                <div class="muted">New to InstaClone</div>
+              </div>
+            </div>
+            <button class="btn secondary">Switch</button>
+          </div>
+
+          <div class="row" style="justify-content:space-between; margin-top:16px; font-size:14px">
+            <span class="muted">Suggested for you</span>
+            <button style="font-weight:600">See All</button>
+          </div>
+
+          <div id="suggList" style="display:grid; gap:12px; margin-top:12px"></div>
+
+          <div class="muted" style="margin-top:12px; font-size:12px">© <span id="year"></span> InstaClone • Built with HTML/CSS/JS</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Bottom nav (mobile) -->
+  <nav class="bottomnav">
+    <button class="icon-btn"><i data-lucide="home"></i></button>
+    <button class="icon-btn"><i data-lucide="search"></i></button>
+    <button class="icon-btn" id="openCreate3"><i data-lucide="plus-square"></i></button>
+    <button class="icon-btn"><i data-lucide="clapperboard"></i></button>
+    <button class="icon-btn"><i data-lucide="user"></i></button>
+  </nav>
+
+  <!-- Create Modal -->
+  <div class="modal-backdrop hide" id="createModal">
+    <div class="modal">
+      <div class="hd">
+        <div style="font-weight:600">Create new post</div>
+        <button class="icon-btn" data-close="#createModal">✕</button>
+      </div>
+      <div class="bd">
+        <div style="display:grid; gap:12px">
+          <input class="input" placeholder="Add a caption..." id="createCaption" />
+          <div style="border:1px dashed var(--border); border-radius:16px; aspect-ratio:1/1; display:grid; place-items:center; color:var(--text-muted)">Drop image here (demo)</div>
+          <div style="display:flex; justify-content:end">
+            <button class="btn" data-close="#createModal">Share</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div class="modal-backdrop hide" id="commentsModal">
+    <div class="modal">
+      <div class="hd">
+        <div style="font-weight:600">Comments</div>
+        <button class="icon-btn" data-close="#commentsModal">✕</button>
+      </div>
+      <div class="bd">
+        <div id="commentsPost" class="row"></div>
+        <div id="commentsList" style="display:grid; gap:12px; margin-top:12px; max-height:260px; overflow:auto"></div>
+        <div class="row mt-12">
+          <i data-lucide="smile"></i>
+          <input class="input" placeholder="Add a comment..." id="commentInput" />
+          <button class="btn" id="commentPostBtn" disabled>Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div class="modal-backdrop hide" id="profileModal">
+    <div class="modal">
+      <div class="hd">
+        <div style="font-weight:600">Account</div>
+        <button class="icon-btn" data-close="#profileModal">✕</button>
+      </div>
+      <div class="bd" style="display:grid; gap:8px">
+        <button class="btn secondary" style="justify-content:flex-start">Settings</button>
+        <button class="btn secondary" style="justify-content:flex-start">Saved</button>
+        <button class="btn secondary" style="justify-content:flex-start">Appearance</button>
+        <button class="btn" style="justify-content:flex-start; border-color:#ef4444; color:#ef4444"> <i data-lucide="log-out"></i>&nbsp; Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ------------------------------
+    // Fake Data
+    // ------------------------------
+    const avatars = (seed) => `https://i.pravatar.cc/150?img=${(seed % 70) + 1}`;
+    const pics = (seed) => `https://picsum.photos/seed/${seed}/900/900`;
+
+    const USERS = Array.from({ length: 12 }).map((_, i) => ({
+      id: i + 1,
+      name: ["alex","sam","neha","ria","lee","mike","priya","tanish","marie","chen","zara","jo"][i],
+      avatar: avatars(i + 3),
+    }));
+
+    const POSTS = Array.from({ length: 8 }).map((_, i) => ({
+      id: i + 1,
+      user: USERS[i % USERS.length],
+      image: pics(i + 10),
+      caption: [
+        "coffee + code ☕",
+        "golden hour stroll",
+        "shipping the MVP!",
+        "clouds look painted",
+        "weekend vibes",
+        "monsoon memories",
+        "react things",
+        "daily doodle ✏️",
+      ][i],
+      likes: Math.floor(300 + Math.random() * 4000),
+      comments: [
+        { id: 1, user: USERS[(i + 2) % USERS.length], text: "this is 🔥" },
+        { id: 2, user: USERS[(i + 5) % USERS.length], text: "love this!" },
+      ],
+      time: `${1 + (i % 9)}h`,
+    }));
+
+    // ------------------------------
+    // Helpers
+    // ------------------------------
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+    const formatNum = (n) => n.toLocaleString('en-IN');
+
+    function mountStories(){
+      const wrap = $('#storiesStrip');
+      wrap.innerHTML = USERS.map(u => `
+        <div class="story">
+          <div class="story-ring"><img src="${u.avatar}" alt="${u.name}"></div>
+          <span style="margin-top:6px">${u.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function postCard(post){
+      return `
+        <article class="card">
+          <div class="post-head">
+            <div class="meta">
+              <img src="${post.user.avatar}" class="avatar" alt="${post.user.name}">
+              <div style="font-size:14px">
+                <div style="font-weight:600">${post.user.name}</div>
+                <div class="muted" style="font-size:12px">${post.time} • India</div>
+              </div>
+            </div>
+            <button class="icon-btn" title="More"><i data-lucide="more-horizontal"></i></button>
+          </div>
+          <div class="post-media">
+            <img src="${post.image}" alt="${post.caption}" data-post-id="${post.id}" class="dbl-like">
+          </div>
+          <div class="post-actions">
+            <div>
+              <button class="icon-btn like-btn" data-post-id="${post.id}" title="Like"><i data-lucide="heart"></i></button>
+              <button class="icon-btn cmt-btn" data-post-id="${post.id}" title="Comment"><i data-lucide="message-circle"></i></button>
+              <button class="icon-btn" title="Share"><i data-lucide="send"></i></button>
+            </div>
+            <button class="icon-btn save-btn" data-post-id="${post.id}" title="Save"><i data-lucide="bookmark"></i></button>
+          </div>
+          <div class="post-body">
+            <div class="likes"><span class="like-count" data-post-id="${post.id}">${formatNum(post.likes)}</span> likes</div>
+            <div class="caption"><span style="font-weight:600; margin-right:6px">${post.user.name}</span>${post.caption}</div>
+            <button class="view-comments" data-post-id="${post.id}">View all ${post.comments.length} comments</button>
+            <div class="timeago">${post.time} ago</div>
+          </div>
+        </article>
+      `;
+    }
+
+    function mountFeed(){
+      const feed = $('#feed');
+      feed.innerHTML = POSTS.map(postCard).join('');
+      lucide.createIcons();
+    }
+
+    function mountRight(){
+      $('#year').textContent = new Date().getFullYear();
+      $('#youAvatar').src = avatars(99);
+      const list = $('#suggList');
+      list.innerHTML = USERS.slice(0,5).map(u => `
+        <div class="sugg-item">
+          <div class="row">
+            <img src="${u.avatar}" class="avatar" alt="${u.name}">
+            <div style="font-size:14px">
+              <div style="font-weight:600">${u.name}</div>
+              <div class="muted" style="font-size:12px">Follows you</div>
+            </div>
+          </div>
+          <button class="btn secondary">Follow</button>
+        </div>
+      `).join('');
+    }
+
+    // ------------------------------
+    // Modals helpers
+    // ------------------------------
+    function openModal(id){ $(id).classList.remove('hide'); }
+    function closeModal(id){ $(id).classList.add('hide'); }
+    document.addEventListener('click', (e)=>{
+      const closeSel = e.target.getAttribute?.('data-close');
+      if(closeSel){ closeModal(closeSel); }
+      // backdrop click
+      const isBackdrop = e.target.classList?.contains('modal-backdrop');
+      if(isBackdrop){ e.target.classList.add('hide'); }
+    });
+
+    // ------------------------------
+    // Events (likes, save, comments)
+    // ------------------------------
+    function bindInteractions(){
+      // like buttons
+      $$('.like-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=> toggleLike(+btn.dataset.postId, btn));
+      });
+      // double click image to like
+      $$('.dbl-like').forEach(img=>{
+        img.addEventListener('dblclick', ()=>{
+          const id = +img.dataset.postId; const btn = $(`.like-btn[data-post-id="${id}"]`);
+          toggleLike(id, btn, true);
+        });
+      });
+      // save buttons
+      $$('.save-btn').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          btn.classList.toggle('saved');
+        });
+      });
+      // open comments
+      $$('.cmt-btn, .view-comments').forEach(el=>{
+        el.addEventListener('click', ()=> openComments(+el.dataset.postId));
+      });
+    }
+
+    function toggleLike(id, btn, forceOn=false){
+      const post = POSTS.find(p=>p.id===id);
+      const cntEl = $(`.like-count[data-post-id="${id}"]`);
+      const icon = btn.querySelector('svg');
+      const isOn = btn.classList.contains('active');
+      const willOn = forceOn ? true : !isOn;
+      btn.classList.toggle('active', willOn);
+      if(willOn && !isOn){ post.likes += 1; icon.classList.add('fill-current'); }
+      if(!willOn && isOn){ post.likes -= 1; icon.classList.remove('fill-current'); }
+      cntEl.textContent = formatNum(post.likes);
+    }
+
+    // Comments modal
+    let currentPost = null;
+    function openComments(id){
+      const post = POSTS.find(p=>p.id===id); currentPost = post;
+      const head = $('#commentsPost');
+      head.innerHTML = `
+        <img src="${post.user.avatar}" class="avatar" alt="${post.user.name}">
+        <div style="font-size:14px"><span style="font-weight:600; margin-right:6px">${post.user.name}</span>${post.caption}</div>
+      `;
+      renderComments();
+      $('#commentInput').value = '';
+      $('#commentPostBtn').disabled = true;
+      openModal('#commentsModal');
+      lucide.createIcons();
+    }
+    function renderComments(){
+      const list = $('#commentsList');
+      list.innerHTML = currentPost.comments.map(c=>`
+        <div class="row" style="align-items:flex-start">
+          <img src="${c.user.avatar}" class="avatar" style="width:28px;height:28px" alt="${c.user.name}">
+          <div style="font-size:14px"><span style="font-weight:600; margin-right:6px">${c.user.name}</span>${c.text}</div>
+        </div>
+      `).join('');
+    }
+    $('#commentInput').addEventListener('input', (e)=>{
+      $('#commentPostBtn').disabled = !e.target.value.trim();
+    });
+    $('#commentPostBtn').addEventListener('click', ()=>{
+      const text = $('#commentInput').value.trim();
+      if(!text) return;
+      currentPost.comments.push({ id: Date.now(), user: USERS[0], text });
+      renderComments();
+      $('#commentInput').value='';
+      $('#commentPostBtn').disabled = true;
+    });
+
+    // Open modals (create/profile)
+    ['#openCreate','#openCreate2','#openCreate3'].forEach(id=>{
+      $(id)?.addEventListener('click', ()=> openModal('#createModal'));
+    });
+    ['#openProfile','#openProfile2'].forEach(id=>{
+      $(id)?.addEventListener('click', ()=> openModal('#profileModal'));
+    });
+
+    // ------------------------------
+    // Boot
+    // ------------------------------
+    function boot(){
+      mountStories();
+      mountFeed();
+      mountRight();
+      bindInteractions();
+      lucide.createIcons();
+    }
+    document.addEventListener('DOMContentLoaded', boot);
+  </script>
+</body>
+</html>
